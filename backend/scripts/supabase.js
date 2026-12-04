@@ -36,12 +36,12 @@ function run(args) {
 
 const command = process.argv[2];
 
+// SUPABASE_DB_PASSWORD is optional: when you're logged in with
+// `supabase login`, the CLI can connect through your account instead.
 if (command === 'link') {
   need('SUPABASE_PROJECT_REF', SUPABASE_PROJECT_REF);
-  need('SUPABASE_DB_PASSWORD', SUPABASE_DB_PASSWORD);
   run(['link', '--project-ref', SUPABASE_PROJECT_REF]);
 } else if (command === 'push') {
-  need('SUPABASE_DB_PASSWORD', SUPABASE_DB_PASSWORD);
   run(['db', 'push', '--linked', '--yes']);
 } else if (command === 'seed') {
   run(['db', 'query', '--linked', '-f', 'supabase/seed.sql']);

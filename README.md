@@ -46,7 +46,7 @@ Fill in `backend/.env` (each line in `.env.example` says where to find the value
 | `SUPABASE_URL` | Project Settings → Data API → Project URL | no |
 | `SUPABASE_ANON_KEY` | Project Settings → API Keys → Publishable (anon) key | no (browser-safe) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API Keys → Secret (service_role) key | **YES** — tests only |
-| `SUPABASE_DB_PASSWORD` | the password from step 2 | **YES** |
+| `SUPABASE_DB_PASSWORD` | optional — the password from step 2 | **YES** |
 | `SUPABASE_PROJECT_REF` | the `abcdefgh` part of `https://abcdefgh.supabase.co` | no |
 
 `.env` is in `.gitignore` and must never be committed.

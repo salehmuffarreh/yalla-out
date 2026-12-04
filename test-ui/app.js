@@ -16,7 +16,7 @@ const MUST_HAVES = ['Wi-Fi', 'Power outlets', 'Easy parking', 'Kids area',
   'Wheelchair access', 'Takes reservations'];
 
 const $ = (id) => document.getElementById(id);
-const supabase = window.supabase.createClient(
+const sb = window.supabase.createClient(
   window.YALLA_CONFIG.supabaseUrl,
   window.YALLA_CONFIG.supabaseAnonKey
 );
@@ -37,7 +37,7 @@ function showError(where, err) {
 
 // ---------- calling our backend ----------
 async function api(method, path, body) {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -65,29 +65,29 @@ function credentials() {
 
 $('btn-signup').onclick = async () => {
   const { email, password } = credentials();
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await sb.auth.signUp({
     email, password, options: { data: { name: $('auth-name').value.trim() } },
   });
-  log('supabase.auth.signUp', { data, error });
+  log('sb.auth.signUp', { data, error });
   if (error) return showError('Sign up', error);
   if (!data.session) alert('Signed up! Check your email to confirm, then log in. ' +
     '(Turn off "Confirm email" in Supabase → Authentication → Sign In / Providers → Email to skip this while testing.)');
 };
 
 $('btn-login').onclick = async () => {
-  const { data, error } = await supabase.auth.signInWithPassword(credentials());
-  log('supabase.auth.signInWithPassword', { user: data?.user?.email ?? null, error });
+  const { data, error } = await sb.auth.signInWithPassword(credentials());
+  log('sb.auth.signInWithPassword', { user: data?.user?.email ?? null, error });
   if (error) showError('Log in', error);
 };
 
 $('btn-logout').onclick = async () => {
-  const { error } = await supabase.auth.signOut();
-  log('supabase.auth.signOut', { error });
+  const { error } = await sb.auth.signOut();
+  log('sb.auth.signOut', { error });
   if (error) showError('Log out', error);
 };
 
 // Runs on page load and whenever you log in/out.
-supabase.auth.onAuthStateChange((event, session) => {
+sb.auth.onAuthStateChange((event, session) => {
   $('auth-status').textContent = session
     ? `logged in as ${session.user.email} (user id ${session.user.id})`
     : 'logged out';
