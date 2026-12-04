@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Supabase local dev files
+backend/supabase/.temp/
+backend/supabase/.branches/
+
+# OS / editor junk
+.DS_Store
+*.log
+.vscode/
+.idea/
+coverage/
