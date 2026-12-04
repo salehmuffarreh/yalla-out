@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yalla Out – backend test page</title>
+  <!-- Leaflet's own CSS is required for the maps to draw correctly. No other styling. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <h1>Yalla Out – backend test page</h1>
+  <p>Ugly on purpose. This page is only for testing the API. The real frontend lives in <code>frontend/</code>.</p>
+
+  <!-- =============== 1. AUTH =============== -->
+  <h2>1. Account</h2>
+  <p>Status: <b id="auth-status">checking…</b></p>
+  <form id="auth-form">
+    <label>Name (only for sign up): <input id="auth-name" autocomplete="name"></label><br>
+    <label>Email: <input id="auth-email" type="email" autocomplete="email" required></label><br>
+    <label>Password: <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required></label><br>
+    <button type="button" id="btn-signup">Sign up</button>
+    <button type="button" id="btn-login">Log in</button>
+    <button type="button" id="btn-logout">Log out</button>
+  </form>
+
+  <!-- =============== 2. SURVEY =============== -->
+  <h2>2. Survey</h2>
+  <form id="survey">
+    <fieldset>
+      <legend>Q1. What are you looking for?</legend>
+      <label><input type="radio" name="kind" value="cafes"> Cafés</label>
+      <label><input type="radio" name="kind" value="restaurants"> Restaurants</label>
+      <label><input type="radio" name="kind" value="both" checked> Both</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q2. Budget per person</legend>
+      <input type="range" id="budget_kd" min="0" max="30" step="1" value="10">
+      <span id="budget_label"></span>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q3. Area</legend>
+      <select id="area"></select>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q4. Seating</legend>
+      <label><input type="radio" name="seating" value="indoor"> Indoor</label>
+      <label><input type="radio" name="seating" value="outdoor"> Outdoor</label>
+      <label><input type="radio" name="seating" value="no_preference" checked> No preference</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q5. Café vibe (tick any)</legend>
+      <div id="cafe_types"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q6. Food (tick any)</legend>
+      <div id="food_types"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q7. Group size</legend>
+      <input type="range" id="group_size" min="1" max="10" step="1" value="2">
+      <span id="group_label"></span>
+    </fieldset>
+
+    <fieldset>
+      <legend>Q8. Must-haves (place must have ALL ticked)</legend>
+      <div id="must_haves"></div>
+    </fieldset>
+
+    <button type="submit">Save survey (PUT /me/preferences)</button>
+    <button type="button" id="btn-reload-survey">Reload my saved answers (GET /me/preferences)</button>
+  </form>
+
+  <!-- =============== 3. FEED =============== -->
+  <h2>3. My places</h2>
+  <p>
+    <button type="button" id="btn-location">Use my location</button>
+    <label>lat <input id="lat" size="10"></label>
+    <label>lng <input id="lng" size="10"></label>
+    <button type="button" id="btn-clear-location">Clear (use my area's centre)</button>
+  </p>
+  <button type="button" id="btn-feed">Show my places (POST /feed)</button>
+  <p id="feed-summary"></p>
+  <div id="feed"></div>
+
+  <!-- =============== LOG =============== -->
+  <h2>Raw request log (newest first)</h2>
+  <button type="button" id="btn-clear-log">Clear log</button>
+  <pre id="log"></pre>
+
+  <!-- Public Supabase URL + anon key, served by the backend from .env -->
+  <script src="/test/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
