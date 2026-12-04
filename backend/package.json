@@ -1,0 +1,24 @@
+{
+  "name": "yalla-out-backend",
+  "version": "1.0.0",
+  "description": "Yalla Out API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:link": "node scripts/supabase.js link",
+    "db:push": "node scripts/supabase.js push",
+    "db:seed": "node scripts/supabase.js seed",
+    "test": "node --test --test-concurrency=1 test/"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
