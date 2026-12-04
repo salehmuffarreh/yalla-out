@@ -215,6 +215,11 @@ function renderFeed(feed) {
     `${feed.count} place(s). Distances measured from ` +
     (o.source === 'device' ? `your location (${o.lat}, ${o.lng})` : `the centre of ${o.area} (${o.lat}, ${o.lng})`);
   $('feed').textContent = '';
+  if (feed.count === 0) {
+    $('feed').textContent = 'No places match ALL your answers. Try: fewer must-haves (a place needs every one), ' +
+      'a bigger budget, "No preference" seating, a bigger group size limit, or ticking more café vibes / foods. ' +
+      'Then click Save survey and Show my places again.';
+  }
   for (const place of feed.places) $('feed').append(renderPlace(place, o));
 }
 
