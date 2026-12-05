@@ -10,7 +10,9 @@
     "db:push": "node scripts/supabase.js push",
     "db:seed": "node scripts/supabase.js seed",
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "seed:cafes": "node scripts/seed-cafes.js"
+    "seed:cafes": "node scripts/seed-cafes.js",
+    "photos:fetch": "node scripts/photos.js fetch",
+    "photos:refresh": "node scripts/photos.js refresh"
   },
   "keywords": [],
   "type": "commonjs",
