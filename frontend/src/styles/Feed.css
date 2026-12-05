@@ -1,0 +1,142 @@
+
+.feed-page {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: max(
+    20px,
+    env(safe-area-inset-bottom)
+  );
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px 20px 20px;
+}
+
+.feed-heading-mask {
+  overflow: hidden;
+  padding-bottom: 5px;
+}
+
+.feed-heading-mask h1 {
+  font-size: clamp(44px, 12vw, 80px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.075em;
+}
+
+.preferences-link {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--foreground);
+}
+
+.feed-posts {
+  width: 100%;
+}
+
+.feed-empty {
+  padding: 48px 20px;
+}
+
+.feed-empty h2 {
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  margin-bottom: 16px;
+}
+
+.feed-empty p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.feed-empty a,
+.feed-empty button {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 0;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+}
+
+.feed-loading {
+  animation: loading-pulse 1.4s
+    ease-in-out infinite;
+}
+
+.loading-photo {
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  background: var(--border);
+}
+
+.loading-title {
+  width: 55%;
+  height: 28px;
+  margin: 20px;
+  background: var(--border);
+}
+
+.loading-line {
+  width: 35%;
+  height: 12px;
+  margin: 20px;
+  background: var(--border);
+}
+
+@keyframes loading-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (min-width: 768px) {
+  .feed-header {
+    padding: 36px 0 24px;
+  }
+
+  .loading-photo {
+    aspect-ratio: 4 / 3.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-loading {
+    animation: none;
+  }
+}
+
+/* Where distances are measured from ("Closest to you", "Near Salmiya") */
+
+.feed-origin {
+  padding: 0 20px 18px;
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.feed-note {
+  color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  .feed-origin {
+    padding: 0 0 18px;
+  }
+}

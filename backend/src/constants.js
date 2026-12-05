@@ -6,6 +6,9 @@ const KINDS = ['cafes', 'restaurants', 'both'];
 
 const SEATING = ['indoor', 'outdoor', 'no_preference'];
 
+// "Where are we going?" — optional, defaults to 'area'.
+const LOCATION_MODES = ['nearby', 'area', 'anywhere'];
+
 // 'Nice view' replaced 'Sea view'. 'Sea view' is still ACCEPTED (old saved
 // surveys) and matches the same places, but new UIs should show 'Nice view'.
 const CAFE_TYPES = [
@@ -38,4 +41,4 @@ const AREA_CENTERS = {
 
 const AREAS = Object.keys(AREA_CENTERS);
 
-module.exports = { KINDS, SEATING, CAFE_TYPES, FOOD_TYPES, MUST_HAVES, AREAS, AREA_CENTERS };
+module.exports = { KINDS, SEATING, LOCATION_MODES, CAFE_TYPES, FOOD_TYPES, MUST_HAVES, AREAS, AREA_CENTERS };

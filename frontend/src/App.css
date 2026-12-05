@@ -1,0 +1,35 @@
+
+main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 80px;
+  letter-spacing: -5px;
+  margin: 0;
+}
+
+p {
+  font-size: 18px;
+  color: #68766e;
+  margin-bottom: 32px;
+}
+
+button {
+  background: #183d32;
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  border-radius: 50px;
+  transition: transform 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}

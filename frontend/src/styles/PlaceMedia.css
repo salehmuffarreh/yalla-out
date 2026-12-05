@@ -1,0 +1,234 @@
+
+.place-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  background: #e8e7e2;
+}
+
+.media-track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+}
+
+.media-slide {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.photo-slide {
+  touch-action: pan-y;
+}
+
+.media-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Navigation */
+
+.media-button {
+  position: absolute;
+  z-index: 1000;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 0;
+  background: #f5f4ef;
+  color: #111111;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease;
+}
+
+.media-button:active {
+  background: #d4d3cd;
+}
+
+.next-button {
+  top: 12px;
+  right: 12px;
+}
+
+.back-button {
+  top: 12px;
+  left: 12px;
+  border: 1px solid #111111;
+}
+
+/* Map */
+
+.map-slide .leaflet-container {
+  isolation: isolate;
+  background: #e8e7e2;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.map-slide .leaflet-container img {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
+
+.editorial-map-tiles {
+  filter:
+    grayscale(100%)
+    sepia(12%)
+    contrast(90%)
+    brightness(104%);
+}
+
+/* Location marker */
+
+.custom-map-marker {
+  display: grid;
+  place-items: center;
+  background: rgba(17, 17, 17, 0.09);
+  border: 1px solid rgba(17, 17, 17, 0.15);
+  border-radius: 50%;
+}
+
+.marker-dot {
+  width: 17px;
+  height: 17px;
+  background: #111111;
+  border: 3px solid #f5f4ef;
+  border-radius: 50%;
+}
+
+/* Place information */
+
+.map-place-label {
+  position: absolute;
+  bottom: 28px;
+  left: 12px;
+  right: 12px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 14px 16px;
+  background: #111111;
+  color: #f5f4ef;
+}
+
+.map-place-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.map-area {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #b8b8b8;
+}
+
+.map-place-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.map-place-label a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+/* Map attribution */
+
+.map-slide .leaflet-control-attribution {
+  background: rgba(245, 244, 239, 0.95);
+  color: #555555;
+  font-size: 10px;
+  padding: 2px 5px;
+}
+
+.map-slide .leaflet-control-attribution a {
+  color: #444444;
+}
+
+@media (min-width: 768px) {
+  .place-media {
+    aspect-ratio: 4 / 3.5;
+  }
+}
+
+/* Photo credit — required for Google photos ("Photo: name" + "Google Maps") */
+
+.photo-credit {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #f5f4ef;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.photo-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Slide dots (last one = map) */
+
+.media-dots {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.media-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(245, 244, 239, 0.55);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.25);
+}
+
+.media-dot.active {
+  width: 16px;
+  border-radius: 3px;
+  background: #f5f4ef;
+}
+
+.media-dot.map-dot {
+  border-radius: 0;
+}

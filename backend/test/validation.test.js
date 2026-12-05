@@ -25,8 +25,16 @@ function assertRejects(fn, text) {
   });
 }
 
-test('survey: a correct survey passes', () => {
-  assert.deepEqual(validatePreferences(goodSurvey), goodSurvey);
+test('survey: a correct survey passes (location_mode defaults to "area")', () => {
+  assert.deepEqual(validatePreferences(goodSurvey), { ...goodSurvey, location_mode: 'area' });
+});
+
+test('survey: location_mode accepts nearby / area / anywhere only', () => {
+  for (const mode of ['nearby', 'area', 'anywhere']) {
+    assert.equal(validatePreferences({ ...goodSurvey, location_mode: mode }).location_mode, mode);
+  }
+  assert.throws(() => validatePreferences({ ...goodSurvey, location_mode: 'far' }), /invalid/);
+  assert.throws(() => validatePreferences({ ...goodSurvey, location_mode: null }), /invalid/);
 });
 
 test('survey: lists are optional and default to empty', () => {
