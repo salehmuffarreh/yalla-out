@@ -121,3 +121,22 @@
     animation: none;
   }
 }
+
+/* Where distances are measured from ("Closest to you", "Near Salmiya") */
+
+.feed-origin {
+  padding: 0 20px 18px;
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.feed-note {
+  color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  .feed-origin {
+    padding: 0 0 18px;
+  }
+}

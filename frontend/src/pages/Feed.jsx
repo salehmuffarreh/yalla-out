@@ -5,6 +5,7 @@ import { motion } from 'motion/react'
 import { SlidersHorizontal } from 'lucide-react'
 
 import { apiRequest } from '../services/api'
+import { getCurrentPosition } from '../services/location'
 import PlaceCard from '../components/PlaceCard'
 import '../styles/Feed.css'
 
@@ -15,6 +16,8 @@ export default function Feed() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [originText, setOriginText] = useState('')
+  const [locationNote, setLocationNote] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -22,15 +25,39 @@ export default function Feed() {
     async function loadFeed() {
       setLoading(true)
       setError('')
+      setLocationNote('')
 
       try {
+        // Saved survey answers decide where distances are measured from.
+        const { preferences } = await apiRequest('/me/preferences')
+
+        let position = {}
+        if (preferences.location_mode === 'nearby') {
+          try {
+            position = await getCurrentPosition()
+          } catch (locationError) {
+            if (!cancelled) {
+              setLocationNote(
+                `${locationError.message} Showing distances from ${preferences.area} instead.`
+              )
+            }
+          }
+        }
+
         const data = await apiRequest('/feed', {
           method: 'POST',
-          body: JSON.stringify({})
+          body: JSON.stringify(position)
         })
 
         if (!cancelled) {
           setPlaces(data.places)
+          setOriginText(
+            data.origin.source === 'device'
+              ? 'Closest to you'
+              : preferences.location_mode === 'anywhere'
+                ? 'All of Kuwait'
+                : `Near ${data.origin.area}`
+          )
         }
 
       } catch (error) {
@@ -93,6 +120,19 @@ export default function Feed() {
         </Link>
 
       </header>
+
+      {!loading && !error && originText && (
+        <p className="feed-origin">
+          {originText}
+          {places.length > 0 && ` · ${places.length} ${places.length === 1 ? 'spot' : 'spots'}`}
+        </p>
+      )}
+
+      {!loading && locationNote && (
+        <p className="feed-origin feed-note" role="status">
+          {locationNote}
+        </p>
+      )}
 
       {loading && (
         <div

@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import {
@@ -85,7 +85,7 @@ const questions = [
       'Cozy / aesthetic',
       'Lively / social',
       'Open late',
-      'Sea view'
+      'Nice view'
     ]
   },
   {
@@ -138,6 +138,48 @@ export default function Survey() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  // Questions the user has already answered on this visit. Saved answers that
+  // arrive late (slow connection) fill in everything EXCEPT these.
+  const touched = useRef(new Set())
+
+  // Editing preferences? Start from the saved answers instead of a blank survey.
+  useEffect(() => {
+    let cancelled = false
+
+    apiRequest('/me/preferences')
+      .then(({ preferences }) => {
+        if (cancelled) return
+        const saved = {
+          kind: preferences.kind,
+          budget_kd: preferences.budget_kd,
+          location_mode: preferences.location_mode || 'area',
+          area: preferences.area,
+          seating: preferences.seating,
+          // 'Sea view' was renamed 'Nice view'
+          cafe_types: preferences.cafe_types.map(type =>
+            type === 'Sea view' ? 'Nice view' : type
+          ),
+          food_types: preferences.food_types,
+          group_size: preferences.group_size,
+          must_haves: preferences.must_haves
+        }
+        setAnswers(current => {
+          const merged = { ...saved }
+          for (const key of touched.current) merged[key] = current[key]
+          return merged
+        })
+      })
+      .catch(error => {
+        if (cancelled) return
+        if (error.status === 401) navigate('/login', { replace: true })
+        // NO_PREFERENCES = first time: keep the blank survey.
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
@@ -161,9 +203,12 @@ export default function Survey() {
   return true
     })
 
-  const question = visibleQuestions[step]
+  // Answers can hide later questions (e.g. picking "Cafés" hides food),
+  // so never point past the last visible question.
+  const safeStep = Math.min(step, visibleQuestions.length - 1)
+  const question = visibleQuestions[safeStep]
   const value = answers[question.key]
-  const isLast = step === visibleQuestions.length - 1
+  const isLast = safeStep === visibleQuestions.length - 1
 
   const canContinue =
     question.multiple ||
@@ -171,6 +216,7 @@ export default function Survey() {
     value !== ''
 
   function selectOption(option) {
+    touched.current.add(question.key)
     setAnswers(previous => ({
       ...previous,
       [question.key]: question.multiple
@@ -187,7 +233,7 @@ export default function Survey() {
     setError('')
 
     if (!isLast) {
-      setStep(previous => previous + 1)
+      setStep(safeStep + 1)
       return
     }
 
@@ -196,6 +242,12 @@ export default function Survey() {
     try {
       const payload = {
         ...answers,
+        // The backend always needs an area: it's where distances are measured
+        // from when the phone's location isn't available.
+        area:
+          answers.location_mode === 'area' && answers.area
+            ? answers.area
+            : answers.area || 'Kuwait City',
         cafe_types:
           answers.kind === 'restaurants' ? [] : answers.cafe_types,
         food_types:
@@ -243,15 +295,15 @@ export default function Survey() {
           className="survey-back"
           aria-label="Go back"
           onClick={() => {
-            if (step === 0) navigate('/')
-            else setStep(previous => previous - 1)
+            if (safeStep === 0) navigate("/")
+            else setStep(safeStep - 1)
           }}
         >
           <ArrowLeft size={24} />
         </button>
 
         <span>
-          {step + 1} / {visibleQuestions.length}
+          {safeStep + 1} / {visibleQuestions.length}
         </span>
       </div>
 
@@ -259,7 +311,7 @@ export default function Survey() {
         <motion.div
           className="progress-fill"
           animate={{
-            width: `${((step + 1) / visibleQuestions.length) * 100}%`
+            width: `${((safeStep + 1) / visibleQuestions.length) * 100}%`
           }}
           transition={{ duration: 0.4 }}
         />
