@@ -4,7 +4,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { supabase } from '../services/supabase'
-import { apiRequest } from '../services/api'
 import '../styles/Auth.css'
 
 // Supabase's messages → plain words for users.
@@ -67,16 +66,9 @@ export default function Auth({ mode = 'signup' }) {
         if (error) throw error
       }
 
-      try {
-        await apiRequest('/me/preferences')
-        navigate('/feed', { replace: true })
-      } catch (error) {
-        if (error.code === 'NO_PREFERENCES') {
-          navigate('/survey', { replace: true })
-        } else {
-          throw error
-        }
-      }
+      // Every sign-in starts at the survey (pre-filled with saved answers,
+      // so returning users can just tap through or change what they want).
+      navigate('/survey', { replace: true })
 
     } catch (error) {
       setError(friendlyAuthError(error))

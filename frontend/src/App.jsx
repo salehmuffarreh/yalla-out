@@ -77,7 +77,7 @@ export default function App() {
             path="/signup"
             element={
               session
-                ? <Navigate to="/feed" replace />
+                ? <Navigate to="/survey" replace />
                 : <Auth key="signup" mode="signup" />
             }
           />
@@ -86,7 +86,7 @@ export default function App() {
             path="/login"
             element={
               session
-                ? <Navigate to="/feed" replace />
+                ? <Navigate to="/survey" replace />
                 : <Auth key="login" mode="login" />
             }
           />
