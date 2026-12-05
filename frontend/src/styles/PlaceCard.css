@@ -160,3 +160,10 @@
     padding: 20px 0 0;
   }
 }
+
+/* Directions link sits at the right end of the actions row */
+
+.place-directions {
+  margin-left: auto;
+  text-decoration: none;
+}

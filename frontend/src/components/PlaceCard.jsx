@@ -1,11 +1,29 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Heart, MessageCircle } from 'lucide-react'
+import { Heart, MessageCircle, Navigation } from 'lucide-react'
 
 import PlaceMedia from './PlaceMedia'
 import { apiRequest } from '../services/api'
 import '../styles/PlaceCard.css'
+
+// null price = unknown (not free!). See API.md "Field notes".
+function priceLabel(price) {
+  const min = price?.min_kd
+  const max = price?.max_kd
+
+  if (min == null) return 'Price unknown'
+  if (min === 0 && (max == null || max === 0)) return 'Free'
+  if (max == null) return `from ${min} KD`
+  if (min === max) return `${min} KD`
+  return `${min}–${max} KD`
+}
+
+// iPhone / iPad → Apple Maps, everyone else → Google Maps.
+function directionsUrl(place) {
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  return (isApple && place.directions_apple) || place.directions_google || null
+}
 
 export default function PlaceCard({ place }) {
   const [liked, setLiked] = useState(
@@ -140,7 +158,7 @@ export default function PlaceCard({ place }) {
           <h2>{place.name}</h2>
 
           <span className="place-price">
-            {place.price.min_kd}–{place.price.max_kd} KD
+            {priceLabel(place.price)}
           </span>
 
         </div>
@@ -152,6 +170,8 @@ export default function PlaceCard({ place }) {
           {place.distance_km != null &&
             ` · ${Number(place.distance_km).toFixed(1)} km`
           }
+
+          {place.hours && ` · ${place.hours}`}
 
         </div>
 
@@ -201,6 +221,21 @@ export default function PlaceCard({ place }) {
             {reviewCount}
 
           </button>
+
+          {directionsUrl(place) && (
+            <a
+              className="place-action place-directions"
+              href={directionsUrl(place)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Navigation
+                size={21}
+                strokeWidth={1.6}
+              />
+              Directions
+            </a>
+          )}
 
         </div>
 
