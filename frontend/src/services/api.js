@@ -45,8 +45,9 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    // No JSON + 502/503/504 = the backend isn't answering at all (e.g. it's not running).
-    const unreachable = !data && [502, 503, 504].includes(response.status)
+    // Our backend ALWAYS answers JSON. No JSON = something else answered
+    // (backend not running, or the dev proxy isn't forwarding), so say that.
+    const unreachable = !data
 
     const error = new Error(
       data?.error?.message ||
