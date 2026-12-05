@@ -88,6 +88,13 @@
   <p id="feed-summary"></p>
   <div id="feed"></div>
 
+  <!-- =============== 4. ADMIN PHOTO PICKER =============== -->
+  <h2>4. Admin: photo picker</h2>
+  <p>Only works if your account is an admin (profiles.is_admin = true). Users only see photos that are approved and not hidden, in this order.</p>
+  <button type="button" id="btn-admin-places">Load places (GET /admin/places)</button>
+  <select id="admin-place"></select>
+  <div id="admin-photos"></div>
+
   <!-- =============== LOG =============== -->
   <h2>Raw request log (newest first)</h2>
   <button type="button" id="btn-clear-log">Clear log</button>

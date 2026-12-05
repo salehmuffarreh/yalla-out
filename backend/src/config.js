@@ -20,6 +20,11 @@ const config = {
   supabaseAnonKey: required('SUPABASE_ANON_KEY'),
   // Only the automated tests need this one, so it is optional here.
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || null,
+  // Google Places API (New). Optional: without it, Google photos return 503.
+  // BACKEND ONLY — it must never be sent to a browser.
+  googlePlacesApiKey: process.env.GOOGLE_PLACES_API_KEY || null,
+  // Optional public address of this API (for photo URLs), e.g. https://api.yallaout.com
+  publicApiUrl: process.env.PUBLIC_API_URL || null,
 };
 
 module.exports = config;

@@ -9,7 +9,7 @@
 // ---------- answer options (must match backend/src/constants.js) ----------
 const AREAS = ['Jahra', 'Kuwait City', 'Salmiya', 'Hawalli', 'Farwaniya', 'Ahmadi', 'Mubarak Al-Kabeer'];
 const CAFE_TYPES = ['Study-friendly', 'Quiet', 'Specialty coffee', 'Desserts',
-  'Cozy / aesthetic', 'Lively / social', 'Open late', 'Sea view'];
+  'Cozy / aesthetic', 'Lively / social', 'Open late', 'Nice view']; // 'Nice view' replaced 'Sea view'
 const FOOD_TYPES = ['Kuwaiti / Arabic', 'Burgers', 'Asian', 'Italian', 'Indian',
   'Seafood', 'Healthy', 'Breakfast', 'Steak / grill'];
 const MUST_HAVES = ['Wi-Fi', 'Power outlets', 'Easy parking', 'Kids area',
@@ -147,6 +147,8 @@ function fillSurvey(p) {
   $('budget_kd').value = p.budget_kd;
   $('group_size').value = p.group_size;
   $('area').value = p.area;
+  // Old surveys may still say 'Sea view' — show it as the new 'Nice view'.
+  p = { ...p, cafe_types: p.cafe_types.map((t) => (t === 'Sea view' ? 'Nice view' : t)) };
   for (const name of ['cafe_types', 'food_types', 'must_haves']) {
     for (const box of document.querySelectorAll(`input[name="${name}"]`)) {
       box.checked = p[name].includes(box.value);
@@ -239,26 +241,31 @@ function renderPlace(place, origin) {
     box.append(logo);
   }
 
+  // null from the API means "unknown" — never show it as 0.
+  const unknown = (v, fmt = (x) => x) => (v === null || v === undefined ? 'unknown' : fmt(v));
+  const price = place.price.min_kd === null ? 'unknown' : `${place.price.min_kd}–${place.price.max_kd} KD`;
   const info = document.createElement('pre');
   info.textContent =
     `Caption:   ${place.caption}\n` +
-    `Price:     ${place.price.min_kd}–${place.price.max_kd} KD\n` +
+    `Type:      ${unknown(place.type)}   Hours: ${unknown(place.hours)}\n` +
+    `Price:     ${price}\n` +
     `Distance:  ${place.distance_km} km\n` +
-    `Seating:   ${place.seating}   Max group: ${place.max_group_size}\n` +
+    `Seating:   ${place.seating}   Max group: ${unknown(place.max_group_size)}\n` +
     `Tags:      ${place.tags.join(', ')}\n` +
-    `Features:  ${place.features.join(', ')}\n` +
+    `Features:  ${unknown(place.features, (f) => f.join(', ') || '(none)')}\n` +
     `Reviews:   ${place.reviews_count}\n` +
     `id:        ${place.id}`;
   box.append(info);
 
-  // Photos as plain images
-  const photos = document.createElement('p');
-  for (const url of place.photos) {
-    const img = new Image(150, 150);
-    img.src = url; img.alt = 'photo';
-    photos.append(img, ' ');
+  if (place.website || place.google_maps_link) {
+    const links = document.createElement('p');
+    if (place.website) links.append(makeLink(place.website, 'Website / Instagram'), '  ');
+    if (place.google_maps_link) links.append(makeLink(place.google_maps_link, 'View on Google Maps'));
+    box.append(links);
   }
-  box.append(photos);
+
+  // Photos: each one with its "Photo: <author>" credit (Google's rule).
+  box.append(renderPhotos(place.photo_items));
 
   // Like / Unlike
   const likeLine = document.createElement('p');
@@ -308,24 +315,164 @@ function renderPlace(place, origin) {
       loadReviews();
     } catch (err) { showError('Add review', err); }
   };
-  box.append(reviewsTitle, reviewsList, reviewBox, document.createElement('br'), reviewBtn);
-  loadReviews();
+  // Reviews load only when asked (100+ places would mean 100+ requests at once).
+  const showReviews = document.createElement('button');
+  showReviews.textContent = 'Show reviews (GET /reviews)';
+  showReviews.onclick = loadReviews;
+  box.append(reviewsTitle, ' ', showReviews, reviewsList, reviewBox, document.createElement('br'), reviewBtn);
 
-  // Map: you + the place (Leaflet + OpenStreetMap tiles)
+  // Directions in the phone's maps apps
+  const dirLine = document.createElement('p');
+  dirLine.append(makeLink(place.directions_google, 'Open in Google Maps'), '  ',
+    makeLink(place.directions_apple, 'Open in Apple Maps'));
+  box.append(dirLine);
+
+  // Map + ROAD route, only when asked (so we don't hit the routing server
+  // for every place in the feed).
+  const mapBtn = document.createElement('button');
+  mapBtn.textContent = 'Show map + road route';
+  const routeInfo = document.createElement('span');
   const mapDiv = document.createElement('div');
-  mapDiv.style.height = '250px'; // a map needs a height to show at all
-  mapDiv.style.maxWidth = '500px';
-  box.append(document.createElement('p'), mapDiv);
-  setTimeout(() => {
-    const map = L.map(mapDiv);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
-    }).addTo(map);
-    const placeMarker = L.marker([place.lat, place.lng]).addTo(map).bindPopup(place.name);
-    const me = L.circleMarker([origin.lat, origin.lng], { radius: 8 }).addTo(map)
-      .bindPopup(origin.source === 'device' ? 'You' : `Centre of ${origin.area}`);
-    map.fitBounds(L.featureGroup([placeMarker, me]).getBounds(), { padding: [30, 30], maxZoom: 15 });
-  }, 0);
+  mapBtn.onclick = () => {
+    mapBtn.disabled = true;
+    mapDiv.style.height = '300px'; // a map needs a height to show at all
+    mapDiv.style.maxWidth = '600px';
+    drawMapWithRoute(mapDiv, routeInfo, place, origin);
+  };
+  box.append(mapBtn, ' ', routeInfo, mapDiv);
 
   return box;
+}
+
+// ---------- small helpers ----------
+function makeLink(href, text) {
+  const a = document.createElement('a');
+  a.href = href; a.textContent = text; a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+
+// Photos with credit. loading="lazy" = the browser only downloads a photo when
+// it scrolls into view (each Google photo costs one Google API call).
+function renderPhotos(items) {
+  const wrap = document.createElement('div');
+  if (!items.length) { wrap.textContent = '(no photos yet)'; return wrap; }
+  for (const item of items) {
+    const fig = document.createElement('figure');
+    fig.style.display = 'inline-block'; // keep photos side by side (layout only)
+    const img = new Image(150, 150);
+    img.loading = 'lazy'; img.src = item.url; img.alt = 'photo';
+    img.onerror = () => { fig.append(' [photo failed to load — see raw log / server]'); };
+    const cap = document.createElement('figcaption');
+    if (item.author_name) {
+      cap.append('Photo: ', item.author_url ? makeLink(item.author_url, item.author_name) : item.author_name);
+    }
+    fig.append(img, cap);
+    wrap.append(fig);
+  }
+  if (items.some((i) => i.source === 'google')) {
+    const g = document.createElement('div');
+    g.textContent = 'Google Maps'; // Google's rule: credit Google Maps for its content off-map
+    g.setAttribute('translate', 'no');
+    wrap.append(g);
+  }
+  return wrap;
+}
+
+// Leaflet map with you, the café, and the road route from the free public
+// OSRM demo server (TESTING ONLY — no live traffic; see README).
+async function drawMapWithRoute(mapDiv, routeInfo, place, origin) {
+  const map = L.map(mapDiv);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors · routes: OSRM',
+  }).addTo(map);
+  const placeMarker = L.marker([place.lat, place.lng]).addTo(map).bindPopup(place.name);
+  const me = L.circleMarker([origin.lat, origin.lng], { radius: 8 }).addTo(map)
+    .bindPopup(origin.source === 'device' ? 'You' : `Centre of ${origin.area}`);
+  map.fitBounds(L.featureGroup([placeMarker, me]).getBounds(), { padding: [30, 30], maxZoom: 15 });
+
+  // OSRM wants longitude,latitude (in that order!)
+  const url = `https://router.project-osrm.org/route/v1/driving/` +
+    `${origin.lng},${origin.lat};${place.lng},${place.lat}?overview=full&geometries=geojson`;
+  routeInfo.textContent = 'loading route…';
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    log(`OSRM route -> ${res.status}`, { code: data.code, routes: data.routes?.length ?? 0 });
+    if (!res.ok || data.code !== 'Ok' || !data.routes?.length) throw new Error(data.message || data.code || `HTTP ${res.status}`);
+    const route = data.routes[0];
+    const line = L.geoJSON(route.geometry).addTo(map);
+    map.fitBounds(line.getBounds(), { padding: [30, 30] });
+    routeInfo.textContent = `Road route: ${(route.distance / 1000).toFixed(1)} km, ` +
+      `about ${Math.round(route.duration / 60)} min by car (no live traffic)`;
+  } catch (err) {
+    routeInfo.textContent = `Route failed: ${err.message} (markers still shown)`;
+  }
+}
+
+// =====================================================================
+// 4. ADMIN: photo picker (only works if your profile has is_admin = true)
+// =====================================================================
+$('btn-admin-places').onclick = async () => {
+  try {
+    const r = await api('GET', '/admin/places');
+    $('admin-place').textContent = '';
+    $('admin-place').add(new Option('— pick a place —', ''));
+    for (const p of r.places) {
+      $('admin-place').add(new Option(`${p.name} (${p.photos_visible}/${p.photos_total} photos shown)`, p.id));
+    }
+  } catch (err) { showError('Admin: load places', err); }
+};
+$('admin-place').onchange = () => loadAdminPhotos($('admin-place').value);
+
+async function loadAdminPhotos(placeId) {
+  $('admin-photos').textContent = '';
+  if (!placeId) return;
+  try {
+    const r = await api('GET', `/admin/places/${placeId}/photos`);
+    if (!r.photos.length) { $('admin-photos').textContent = 'No photos. Run: npm run photos:fetch -- --only "<name>"'; return; }
+    r.photos.forEach((photo, i) => $('admin-photos').append(renderAdminPhoto(photo, i, r.photos, placeId)));
+  } catch (err) { showError('Admin: load photos', err); }
+}
+
+function renderAdminPhoto(photo, index, all, placeId) {
+  const row = document.createElement('div');
+  row.append(document.createElement('hr'));
+  const img = new Image(200, 200);
+  img.loading = 'lazy'; img.src = photo.url; img.alt = 'photo';
+  const text = document.createElement('pre');
+  text.textContent =
+    `#${index + 1}  position ${photo.position}   ` +
+    `${photo.approved ? 'APPROVED' : 'not approved'} · ${photo.hidden ? 'HIDDEN' : 'not hidden'} · ` +
+    `${photo.visible_to_users ? 'users SEE it' : 'users do NOT see it'}\n` +
+    `fetched ${new Date(photo.fetched_at).toLocaleString()}   ${photo.width_px}×${photo.height_px}`;
+  const credit = document.createElement('div');
+  if (photo.author_name) credit.append('Photo: ', photo.author_url ? makeLink(photo.author_url, photo.author_name) : photo.author_name);
+
+  const patch = async (changes) => {
+    try { await api('PATCH', `/admin/photos/${photo.id}`, changes); loadAdminPhotos(placeId); }
+    catch (err) { showError('Admin: update photo', err); }
+  };
+  // Move = swap with the neighbour, then renumber everything 0,1,2,...
+  // (only photos whose number changed get a PATCH call).
+  const swapWith = async (otherIndex) => {
+    if (otherIndex < 0 || otherIndex >= all.length) return;
+    const order = [...all];
+    [order[index], order[otherIndex]] = [order[otherIndex], order[index]];
+    try {
+      for (const [pos, p] of order.entries()) {
+        if (p.position !== pos) await api('PATCH', `/admin/photos/${p.id}`, { position: pos });
+      }
+      loadAdminPhotos(placeId);
+    } catch (err) { showError('Admin: reorder', err); }
+  };
+
+  const buttons = document.createElement('p');
+  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; buttons.append(b, ' '); };
+  btn(photo.approved ? 'Unapprove' : 'Approve', () => patch({ approved: !photo.approved }));
+  btn(photo.hidden ? 'Unhide' : 'Hide', () => patch({ hidden: !photo.hidden }));
+  btn('▲ Move up', () => swapWith(index - 1));
+  btn('▼ Move down', () => swapWith(index + 1));
+
+  row.append(img, text, credit, buttons);
+  return row;
 }

@@ -7,7 +7,7 @@ const { HttpError, fromSupabase } = require('../errors');
 const { validateLatLng } = require('../validation');
 const { AREA_CENTERS } = require('../constants');
 const { loadPreferences } = require('./preferences');
-const { toPlaceJson } = require('./placeJson');
+const { toPlaceJson, baseUrlFrom } = require('./placeJson');
 
 const router = express.Router();
 
@@ -43,7 +43,7 @@ router.post('/', async (req, res) => {
   });
   if (error) throw fromSupabase(error);
 
-  res.json({ origin, count: data.length, places: data.map(toPlaceJson) });
+  res.json({ origin, count: data.length, places: data.map((row) => toPlaceJson(row, baseUrlFrom(req))) });
 });
 
 module.exports = router;
