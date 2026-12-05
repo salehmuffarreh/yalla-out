@@ -7,7 +7,7 @@ const { validatePreferences } = require('../validation');
 
 const router = express.Router();
 
-const COLUMNS = 'kind, budget_kd, area, seating, cafe_types, food_types, group_size, must_haves, updated_at';
+const COLUMNS = 'kind, budget_kd, location_mode, area, seating, cafe_types, food_types, group_size, must_haves, updated_at';
 
 // Helper used by /feed too: load the user's preferences or null.
 async function loadPreferences(db, userId) {

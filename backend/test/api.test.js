@@ -134,7 +134,16 @@ describe('Yalla Out API', { skip: SKIP }, () => {
       const get = await call('alice', 'GET', '/me/preferences');
       assert.equal(get.status, 200);
       const { updated_at, ...saved } = get.body.preferences;
-      assert.deepEqual(saved, studySurvey);
+      assert.deepEqual(saved, { ...studySurvey, location_mode: 'area' });
+    });
+
+    test('location_mode is saved and loaded', async () => {
+      await call('alice', 'PUT', '/me/preferences', { ...studySurvey, location_mode: 'nearby' });
+      let get = await call('alice', 'GET', '/me/preferences');
+      assert.equal(get.body.preferences.location_mode, 'nearby');
+      await call('alice', 'PUT', '/me/preferences', studySurvey); // no location_mode -> back to 'area'
+      get = await call('alice', 'GET', '/me/preferences');
+      assert.equal(get.body.preferences.location_mode, 'area');
     });
 
     test('saving again replaces the answers', async () => {

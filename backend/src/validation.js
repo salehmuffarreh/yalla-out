@@ -47,7 +47,7 @@ function checkOneOf(body, field, allowed, problems) {
 }
 
 // ---------- PUT /me/preferences ----------
-const PREFERENCE_FIELDS = ['kind', 'budget_kd', 'area', 'seating',
+const PREFERENCE_FIELDS = ['kind', 'budget_kd', 'location_mode', 'area', 'seating',
   'cafe_types', 'food_types', 'group_size', 'must_haves'];
 
 function validatePreferences(body) {
@@ -60,6 +60,11 @@ function validatePreferences(body) {
   const prefs = {
     kind:       checkOneOf(body, 'kind', C.KINDS, problems),
     budget_kd:  checkInt(body, 'budget_kd', 0, 30, problems),
+    // Optional. Missing = 'area' (how the survey worked before this question existed).
+    location_mode: body.location_mode === undefined
+      ? 'area'
+      : checkOneOf(body, 'location_mode', C.LOCATION_MODES, problems),
+    // Always required: it's the fallback starting point when the phone's location isn't available.
     area:       checkOneOf(body, 'area', C.AREAS, problems),
     seating:    checkOneOf(body, 'seating', C.SEATING, problems),
     cafe_types: checkList(body, 'cafe_types', C.CAFE_TYPES, problems),

@@ -86,7 +86,8 @@ Use these **exact strings** (case, spaces and slashes matter).
 |---|---|---|
 | `kind` | string | `cafes`, `restaurants`, `both` |
 | `budget_kd` | integer | `0`–`30` per person. `0` = free only, `30` = 30+ (no limit) |
-| `area` | string | `Jahra`, `Kuwait City`, `Salmiya`, `Hawalli`, `Farwaniya`, `Ahmadi`, `Mubarak Al-Kabeer` |
+| `location_mode` | string | **optional**, default `area`. `nearby` = closest to me (send the phone's `lat`/`lng` to `POST /feed`) · `area` = distances from the chosen `area` · `anywhere` = location doesn't matter |
+| `area` | string | `Jahra`, `Kuwait City`, `Salmiya`, `Hawalli`, `Farwaniya`, `Ahmadi`, `Mubarak Al-Kabeer`. Always required — it's the fallback starting point if the phone's location isn't available (send `Kuwait City` when the user didn't pick one) |
 | `seating` | string | `indoor`, `outdoor`, `no_preference` |
 | `cafe_types` | string[] | `Study-friendly`, `Quiet`, `Specialty coffee`, `Desserts`, `Cozy / aesthetic`, `Lively / social`, `Open late`, `Nice view` |
 | `food_types` | string[] | `Kuwaiti / Arabic`, `Burgers`, `Asian`, `Italian`, `Indian`, `Seafood`, `Healthy`, `Breakfast`, `Steak / grill` |
