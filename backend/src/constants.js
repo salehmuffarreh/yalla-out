@@ -6,9 +6,12 @@ const KINDS = ['cafes', 'restaurants', 'both'];
 
 const SEATING = ['indoor', 'outdoor', 'no_preference'];
 
+// 'Nice view' replaced 'Sea view'. 'Sea view' is still ACCEPTED (old saved
+// surveys) and matches the same places, but new UIs should show 'Nice view'.
 const CAFE_TYPES = [
   'Study-friendly', 'Quiet', 'Specialty coffee', 'Desserts',
-  'Cozy / aesthetic', 'Lively / social', 'Open late', 'Sea view',
+  'Cozy / aesthetic', 'Lively / social', 'Open late', 'Nice view',
+  'Sea view', // deprecated alias of 'Nice view'
 ];
 
 const FOOD_TYPES = [

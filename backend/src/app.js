@@ -9,6 +9,9 @@ const { errorHandler, HttpError } = require('./errors');
 const preferences = require('./routes/preferences');
 const feedRouter = require('./routes/feed');
 const placesRouter = require('./routes/places');
+const photosRouter = require('./routes/photos');
+const adminRouter = require('./routes/admin');
+const requireAdmin = require('./middleware/requireAdmin');
 
 const app = express();
 
@@ -19,7 +22,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*');
   res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -41,10 +44,17 @@ app.get('/test/config.js', (req, res) => {
 });
 app.use('/test', express.static(path.join(__dirname, '..', '..', 'test-ui')));
 
+// Google photo proxy. Public because <img> tags can't send a login token;
+// it only serves photos that are in our database (see routes/photos.js).
+app.use('/photos', photosRouter);
+
 // ---------- Everything below requires login ----------
 app.use('/me/preferences', requireAuth, preferences.router);
 app.use('/feed', requireAuth, feedRouter);
 app.use('/places', requireAuth, placesRouter);
+
+// ---------- Admins only (profiles.is_admin = true) ----------
+app.use('/admin', requireAuth, requireAdmin, adminRouter);
 
 // Unknown URL -> 404 in the same error format.
 app.use((req, res, next) => {

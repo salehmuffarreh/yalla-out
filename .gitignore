@@ -16,3 +16,6 @@ backend/supabase/.branches/
 .vscode/
 .idea/
 coverage/
+
+# Your own café photos (uploaded to Supabase Storage with npm run photos:upload)
+cafe-photos/

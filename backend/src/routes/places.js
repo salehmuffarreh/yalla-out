@@ -7,7 +7,7 @@
 const express = require('express');
 const { HttpError, fromSupabase } = require('../errors');
 const { validatePlaceId, validateLatLng, validateReview } = require('../validation');
-const { toPlaceJson } = require('./placeJson');
+const { toPlaceJson, baseUrlFrom } = require('./placeJson');
 
 const router = express.Router();
 
@@ -36,7 +36,7 @@ router.get('/:id', async (req, res) => {
   const id = validatePlaceId(req.params.id);
   const position = validateLatLng(req.query.lat, req.query.lng);
   const row = await getPlaceOr404(req.db, id, position);
-  res.json({ place: toPlaceJson(row) });
+  res.json({ place: toPlaceJson(row, baseUrlFrom(req)) });
 });
 
 // ---------- POST /places/:id/like ----------

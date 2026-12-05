@@ -1,16 +1,39 @@
-# React + Vite
+# Yalla Out — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite app. Pages: Home → Sign up / Sign in → Survey → Discover (feed).
 
-Currently, two official plugins are available:
+Everything the frontend needs from the backend is described in [`../API.md`](../API.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Using an AI to build it?** Point it at [`AI_NOTES.md`](AI_NOTES.md) first — it lists the rules
+that are easy to get wrong (photo credits, `null` = unknown, `Nice view`, directions links).
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Start the backend first (in another terminal): `cd backend && npm run dev`
+2. Then:
 
-## Expanding the Oxlint configuration
+```bash
+cd frontend
+cp .env.example .env    # once — then fill in the two Supabase values (ask the backend owner)
+npm install             # once
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Open the address Vite prints (usually <http://localhost:5173>).
+
+## How it talks to the backend
+
+- `src/services/supabase.js` — login / sign-up / sign-out (Supabase, public anon key only).
+- `src/services/api.js` — every backend call. In development, requests go to `/api/...` and
+  Vite forwards them to `http://localhost:3000` (see `vite.config.js`), so there are no CORS problems.
+  For a real deployment set `VITE_API_URL` to the backend's address.
+
+## Files
+
+| Path | What |
+|---|---|
+| `src/App.jsx` | Routes + "must be logged in" guard |
+| `src/pages/` | Home, Auth (sign up / sign in), Survey, Feed |
+| `src/components/PlaceCard.jsx` | One post: name, price, likes, reviews, directions |
+| `src/components/PlaceMedia.jsx` | Photo carousel (with photo credits) + map slide |
+| `src/services/location.js` | Asks the browser for the user's location |
