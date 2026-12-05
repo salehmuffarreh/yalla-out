@@ -9,7 +9,8 @@
     "db:link": "node scripts/supabase.js link",
     "db:push": "node scripts/supabase.js push",
     "db:seed": "node scripts/supabase.js seed",
-    "test": "node --test --test-concurrency=1 test/*.test.js"
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "seed:cafes": "node scripts/seed-cafes.js"
   },
   "keywords": [],
   "type": "commonjs",
