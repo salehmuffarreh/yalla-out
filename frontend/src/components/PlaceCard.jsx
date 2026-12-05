@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { Heart, MessageCircle, Navigation } from 'lucide-react'
 
 import PlaceMedia from './PlaceMedia'
+import { highlights, overview } from './placeHighlights'
 import { apiRequest } from '../services/api'
 import '../styles/PlaceCard.css'
 
@@ -163,6 +164,18 @@ export default function PlaceCard({ place }) {
 
         </div>
 
+        {/* What the place is good for (from the cafés file): type, tags, seating */}
+        {highlights(place).length > 0 && (
+          <ul className="place-highlights" aria-label="Highlights">
+            {highlights(place).map(({ key, label, icon: Icon }) => (
+              <li key={key}>
+                <Icon size={14} strokeWidth={1.7} aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="place-meta">
 
           {place.area}
@@ -175,11 +188,10 @@ export default function PlaceCard({ place }) {
 
         </div>
 
-        {place.caption && (
-          <p className="place-description">
-            {place.caption}
-          </p>
-        )}
+        {/* The place's own note; if it has none, a short overview built from its highlights */}
+        <p className="place-description">
+          {place.caption || overview(place)}
+        </p>
 
         <div className="place-actions">
 

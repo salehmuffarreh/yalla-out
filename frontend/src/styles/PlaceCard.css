@@ -167,3 +167,31 @@
   margin-left: auto;
   text-decoration: none;
 }
+
+/* Highlights under the name + price (Specialty coffee, Good for studying, …) */
+
+.place-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.place-highlights li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.place-highlights svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
