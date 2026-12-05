@@ -29,6 +29,8 @@ A complete, working (ugly) example of every call is in `../test-ui/app.js`. Copy
   `Photo: <author_name>` as a link to `author_url` (open in a new tab), and the text
   `Google Maps` somewhere near the photos. Don't translate or restyle "Google Maps" into a logo
   you made yourself. This is Google's rule, not a nice-to-have.
+- For `source === "other"` (photos the owner uploaded), show `Photo: <author_name>` (linked to
+  `author_url` if there is one) when `author_name` is not null; otherwise no credit is needed.
 - Put photo `url`s straight into `<img src>`. Don't add any Google key to the frontend — there isn't one.
 - Use `loading="lazy"` on images: each photo shown costs the backend owner a Google API call.
 - **`null` means unknown.** `price.min_kd === null` → show "Price unknown" (never "0 KD" or "Free").

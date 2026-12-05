@@ -108,6 +108,42 @@ for the browser). **Known exception:** Google says photo names should not be sto
 anyway (decision made on purpose, to keep the approve/hide picker simple). If that ever becomes a
 problem, switch to fetching names live per request.
 
+## 4d. Your own photos (no Google needed)
+
+Have your own pictures of the cafés (taken yourself, or sent by the café)? Upload them:
+
+1. Make a folder called `cafe-photos` in the main `yalla-out` folder (it's in `.gitignore`,
+   so the pictures never go to GitHub).
+2. Inside it, make **one folder per café, named exactly like the café** (capital letters don't
+   matter), and put the pictures in it (`.jpg`, `.jpeg`, `.png` or `.webp`, max 10 MB each).
+   They are shown in file-name order (`1.jpg`, `2.jpg`, … `10.jpg`).
+3. Optional: add a `credit.txt` in a café folder if someone else took the photos —
+   line 1 their name, line 2 a link to them. It shows as "Photo: <name>" under each picture.
+
+```
+cafe-photos/
+  Forest/
+    1.jpg
+    2.jpg
+    credit.txt        Sara Al-Ali
+                      https://instagram.com/sara
+  Goodcup/
+    front.png
+```
+
+```bash
+npm run photos:upload -- --dry-run                 # see what would happen, changes nothing
+npm run photos:upload                              # upload everything
+npm run photos:upload -- --only "Forest,Goodcup"   # just these cafés
+npm run photos:upload -- --folder ~/Desktop/pics   # a folder somewhere else
+```
+
+The pictures go to Supabase Storage (bucket `place-photos`, created automatically) and are
+**approved right away**. Running it again only uploads new files. Hide or reorder them in the
+admin photo picker. Only use photos you're allowed to use.
+
+Note: `photos:fetch` (Google) skips cafés that already have photos, including your own.
+
 ### Make yourself an admin (for the photo picker)
 
 Admins see all photos and can approve / hide / reorder them on the test page (section 4).
