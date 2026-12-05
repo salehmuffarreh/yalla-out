@@ -1,0 +1,162 @@
+
+.place-card {
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.place-content {
+  padding: 18px 20px 0;
+}
+
+.place-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.place-title h2 {
+  min-width: 0;
+  font-size: clamp(26px, 7vw, 40px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.place-price {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.place-meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.place-description {
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 14px;
+  max-width: 460px;
+}
+
+.place-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.place-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.place-action span {
+  display: flex;
+  align-items: center;
+}
+
+.place-action.liked {
+  color: #b63830;
+}
+
+.place-action:disabled {
+  opacity: 0.5;
+}
+
+.place-reviews {
+  overflow: hidden;
+}
+
+.reviews-inner {
+  padding: 24px 0;
+}
+
+.place-reviews h3 {
+  font-size: 30px;
+  letter-spacing: -0.06em;
+  margin-bottom: 18px;
+}
+
+.place-reviews p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.review-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-item strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.review-item p {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.review-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.review-form input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 12px 0;
+  font-size: 16px;
+  border: none;
+  border-bottom: 1px solid var(--foreground);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+
+.review-form button {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.review-form button:disabled {
+  opacity: 0.4;
+}
+
+.place-error {
+  margin-top: 12px;
+  color: #b63830;
+  font-size: 13px;
+}
+
+@media (min-width: 768px) {
+  .place-card {
+    margin-bottom: 56px;
+  }
+
+  .place-content {
+    padding: 20px 0 0;
+  }
+}

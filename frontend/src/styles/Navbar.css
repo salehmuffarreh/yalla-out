@@ -1,0 +1,91 @@
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(64px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 20px 0;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.wordmark {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  line-height: 1;
+}
+
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: calc(64px + env(safe-area-inset-top)) 0 0;
+  background: var(--background);
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 20px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu-link-mask {
+  overflow: hidden;
+}
+
+.menu-link {
+  display: block;
+  font-size: clamp(58px, 17vw, 150px);
+  line-height: 1.1;
+  letter-spacing: -0.075em;
+  font-weight: 700;
+}
+
+.menu-brand {
+  font-size: clamp(140px, 48vw, 360px);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.09em;
+  margin-top: 60px;
+}
+
+@media (min-width: 900px) {
+  .navbar {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+
+  .menu-overlay {
+    padding: 40px 4%;
+  }
+}
+
+.menu-link {
+  font-size: clamp(38px, 11vw, 110px);
+}
+
+.logout-button {
+  margin-top: 32px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--foreground);
+  padding: 10px 0;
+  color: var(--foreground);
+  font-size: 16px;
+}
+
