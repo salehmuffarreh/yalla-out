@@ -2,6 +2,7 @@
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import heroImage from '../images/hero.JPG'
 import '../styles/Home.css'
 
 const ease = [0.22, 1, 0.36, 1]
@@ -22,8 +23,8 @@ export default function Home({ session }) {
           }}
         >
           <img
-            src="/src/images/hero.JPG"
-            alt="a"
+            src={heroImage}
+            alt=""
             className="hero-image"
             fetchPriority="high"
           />

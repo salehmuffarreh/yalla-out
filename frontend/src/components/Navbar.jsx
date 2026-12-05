@@ -37,15 +37,16 @@ export default function Navbar({ session }) {
       ]
 
   async function logout() {
+    // Go home first: otherwise the logged-in-only page we're on
+    // redirects to /login the moment the session disappears.
+    setIsOpen(false)
+    navigate('/', { replace: true })
+
     const { error } = await supabase.auth.signOut()
 
     if (error) {
       setError(error.message)
-      return
     }
-
-    setIsOpen(false)
-    navigate('/', { replace: true })
   }
 
   return (

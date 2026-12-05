@@ -7,6 +7,20 @@ import { supabase } from '../services/supabase'
 import { apiRequest } from '../services/api'
 import '../styles/Auth.css'
 
+// Supabase's messages → plain words for users.
+function friendlyAuthError(error) {
+  const message = error?.message || ''
+
+  if (/invalid login credentials/i.test(message)) return 'Wrong email or password.'
+  if (/already registered|already exists/i.test(message)) return 'There is already an account with this email. Try signing in.'
+  if (/email not confirmed/i.test(message)) return 'Please confirm your email first (check your inbox).'
+  if (/password should be at least/i.test(message)) return 'Your password needs at least 6 characters.'
+  if (/rate limit|too many/i.test(message)) return 'Too many tries. Please wait a minute and try again.'
+  if (/failed to fetch|network/i.test(message)) return "Can't reach Yalla Out right now. Check your connection."
+
+  return message || 'Something went wrong. Please try again.'
+}
+
 export default function Auth({ mode = 'signup' }) {
   const isSignup = mode === 'signup'
   const navigate = useNavigate()
@@ -65,7 +79,7 @@ export default function Auth({ mode = 'signup' }) {
       }
 
     } catch (error) {
-      setError(error.message)
+      setError(friendlyAuthError(error))
     } finally {
       setLoading(false)
     }
@@ -81,7 +95,7 @@ export default function Auth({ mode = 'signup' }) {
         ease: [0.22, 1, 0.36, 1]
       }}
     >
-      <Link to="/" className="back-link">
+      <Link to="/" className="back-link" aria-label="Back to home">
         <ArrowLeft size={22} />
       </Link>
 
