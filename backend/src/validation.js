@@ -111,4 +111,36 @@ function validateReview(body) {
   return { text };
 }
 
-module.exports = { validatePreferences, validateLatLng, validatePlaceId, validateReview };
+// ---------- /admin/photos/:id ----------
+function validatePhotoId(id) {
+  if (!UUID_RE.test(id)) fail([`"${id}" is not a valid photo id (expected a UUID)`]);
+  return id;
+}
+
+// PATCH body: any of { approved: bool, hidden: bool, position: int 0–999 }
+function validatePhotoPatch(body) {
+  if (!isPlainObject(body)) fail(['Body must be a JSON object like { "approved": true }']);
+  const allowed = ['approved', 'hidden', 'position'];
+  const problems = [];
+  const unknown = Object.keys(body).filter((k) => !allowed.includes(k));
+  if (unknown.length) problems.push(`Unknown field(s): ${unknown.join(', ')}`);
+  if (Object.keys(body).filter((k) => allowed.includes(k)).length === 0) {
+    problems.push('Send at least one of: approved, hidden, position');
+  }
+  for (const key of ['approved', 'hidden']) {
+    if (key in body && typeof body[key] !== 'boolean') problems.push(`${key} must be true or false`);
+  }
+  if ('position' in body && (!Number.isInteger(body.position) || body.position < 0 || body.position > 999)) {
+    problems.push('position must be a whole number from 0 to 999');
+  }
+  if (problems.length) fail(problems);
+
+  const changes = {};
+  for (const key of allowed) if (key in body) changes[key] = body[key];
+  return changes;
+}
+
+module.exports = {
+  validatePreferences, validateLatLng, validatePlaceId, validateReview,
+  validatePhotoId, validatePhotoPatch,
+};
