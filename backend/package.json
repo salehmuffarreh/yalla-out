@@ -12,7 +12,8 @@
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "seed:cafes": "node scripts/seed-cafes.js",
     "photos:fetch": "node scripts/photos.js fetch",
-    "photos:refresh": "node scripts/photos.js refresh"
+    "photos:refresh": "node scripts/photos.js refresh",
+    "photos:upload": "node scripts/upload-photos.js"
   },
   "keywords": [],
   "type": "commonjs",

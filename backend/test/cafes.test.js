@@ -99,3 +99,36 @@ test('admin photo PATCH validation', () => {
   assert.throws(() => validatePhotoPatch({ position: 1.5 }));
   assert.throws(() => validatePhotoPatch({ approved: true, url: 'x' }));
 });
+
+const upload = require('../scripts/lib/photoUpload');
+
+test('photo upload: only pictures are accepted', () => {
+  assert.equal(upload.contentTypeFor('1.JPG'), 'image/jpeg');
+  assert.equal(upload.contentTypeFor('a.webp'), 'image/webp');
+  assert.equal(upload.contentTypeFor('notes.txt'), null);
+  assert.equal(upload.contentTypeFor('noext'), null);
+});
+
+test('photo upload: files sorted like a human (2 before 10)', () => {
+  assert.deepEqual(upload.naturalSort(['10.jpg', '2.jpg', '1.jpg']), ['1.jpg', '2.jpg', '10.jpg']);
+});
+
+test('photo upload: credit.txt', () => {
+  assert.deepEqual(upload.parseCredit('Sara\nhttps://instagram.com/sara\n'),
+    { author_name: 'Sara', author_url: 'https://instagram.com/sara' });
+  assert.deepEqual(upload.parseCredit('  Sara  \r\n'), { author_name: 'Sara', author_url: null });
+  assert.deepEqual(upload.parseCredit(''), { author_name: null, author_url: null });
+  assert.throws(() => upload.parseCredit('Sara\ninstagram.com/sara'), /http/);
+});
+
+test('photo upload: folders match café names, ignoring capitals', () => {
+  const places = [{ id: '1', name: 'Forest' }, { id: '2', name: '% Arabica Downtown' }];
+  const r = upload.matchFolders(['forest', '% Arabica Downtown', 'Forrest'], places);
+  assert.deepEqual(r.matched.map((m) => m.place.id), ['1', '2']);
+  assert.deepEqual(r.unknown, ['Forrest']);
+});
+
+test('photo upload: storage path is safe and stable', () => {
+  assert.equal(upload.storagePath('abc', 'My Photo (1).JPG'), 'abc/my-photo-1.jpg');
+  assert.equal(upload.storagePath('abc', 'front.png'), 'abc/front.png');
+});
